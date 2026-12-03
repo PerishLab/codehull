@@ -1874,9 +1874,9 @@ dependencies = [
 
 [[package]]
 name = "keel"
-version = "0.32.0"
+version = "0.33.1"
 source = "sparse+https://cargo.perish.uk/"
-checksum = "ebaa01120da1e91810a7f539d4483a1bdb58ae5885aafd1c0009318845fe80d1"
+checksum = "da3a16a87dfb94ae90832da640e4976b223b0c674b1ce68363b354f106b34157"
 dependencies = [
  "axum",
  "getrandom 0.3.4",
@@ -1891,9 +1891,9 @@ dependencies = [
 
 [[package]]
 name = "keel-blob"
-version = "0.32.0"
+version = "0.33.1"
 source = "sparse+https://cargo.perish.uk/"
-checksum = "60aa1d11be8ea4f20b47d2efb1399195201fc3edf69072e21a1b03ec9af72bd3"
+checksum = "46796a4783990f8d11dfc4c7af8ec91a96a400638c6f39911f59a4dcbd1b9cdb"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -1908,9 +1908,9 @@ dependencies = [
 
 [[package]]
 name = "keel-gate"
-version = "0.32.0"
+version = "0.33.1"
 source = "sparse+https://cargo.perish.uk/"
-checksum = "0576ebc57a6a7d2e0f8bf6f8b8a4f8688153b6cf0cdacdddf0f1ac306e346448"
+checksum = "d104ac026fdf1f6b3e77927abf033a484e2a6146035429a9ed62c19005e72d25"
 dependencies = [
  "axum",
  "getrandom 0.3.4",
@@ -1921,9 +1921,9 @@ dependencies = [
 
 [[package]]
 name = "keel-macro"
-version = "0.32.0"
+version = "0.33.1"
 source = "sparse+https://cargo.perish.uk/"
-checksum = "af51cc3f33337f31fbdc8ded0700815017da89f9f36684f0fd553bbccfc4cec5"
+checksum = "e7ca8099744d2d03b1659236db12dd61371976386c64ea10bc9c1bc6b6a39caa"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1932,9 +1932,9 @@ dependencies = [
 
 [[package]]
 name = "keel-relay"
-version = "0.32.0"
+version = "0.33.1"
 source = "sparse+https://cargo.perish.uk/"
-checksum = "835b58644f96481ea5d00e5edde7654a560971db07f40c0d3e165c6c201a29e3"
+checksum = "561cdc2f2a58f5d20b7a73d6b55a44a92adf16a86668abf22a23093ed2b01dcc"
 dependencies = [
  "keel",
  "serde_json",
@@ -2482,9 +2482,9 @@ checksum = "19f132c84eca552bf34cab8ec81f1c1dcc229b811638f9d283dceabe58c5569e"
 
 [[package]]
 name = "plumb"
-version = "0.169.0"
+version = "0.173.0"
 source = "sparse+https://cargo.perish.uk/"
-checksum = "347ffe463ba4c71f5ddc8a7100f129de8e4b871f4338153fd98424e73042ac9d"
+checksum = "081af0aa5f716abbc3f6ea707891a521f7682f4ca7bc3cd2195b427d8162bd0c"
 dependencies = [
  "base64 0.22.1",
  "clap",
@@ -2510,9 +2510,9 @@ dependencies = [
 
 [[package]]
 name = "plumb-macro"
-version = "0.169.0"
+version = "0.173.0"
 source = "sparse+https://cargo.perish.uk/"
-checksum = "2aa26c92ed36e0863577486695b63b4d8ce0e70258d546c415ae8306abad19a4"
+checksum = "58f9b9be2a20f2c17822a9f6cbdec923186bf17d66c102c03575c150aa156b99"
 dependencies = [
  "proc-macro2",
  "quote",
