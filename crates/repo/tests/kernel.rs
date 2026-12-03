@@ -6,9 +6,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
-struct Temp(PathBuf);
+struct Directory(PathBuf);
 
-impl Temp {
+impl Directory {
     fn new() -> Self {
         let number = NEXT.fetch_add(1, Ordering::Relaxed);
         let path = std::env::temp_dir().join(format!(
@@ -24,7 +24,7 @@ impl Temp {
     }
 }
 
-impl Drop for Temp {
+impl Drop for Directory {
     fn drop(&mut self) {
         std::fs::remove_dir_all(&self.0).expect("retire temp root");
     }
@@ -38,7 +38,7 @@ struct Source {
 
 impl Source {
     fn new() -> Self {
-        let root = Temp::new();
+        let root = Directory::new();
         git(root.path(), ["init", "-q", "-b", "main"]);
         git(root.path(), ["config", "user.name", "Codehull Test"]);
         git(
@@ -78,7 +78,7 @@ impl Source {
 
 #[test]
 fn partial() {
-    let temp = Temp::new();
+    let temp = Directory::new();
     let root = temp.path().join("store");
     let store = Store::create(&root).expect("store");
     std::fs::create_dir(root.join("repos/7.git")).expect("partial repository");
@@ -90,7 +90,7 @@ fn partial() {
 
 #[test]
 fn foreign() {
-    let temp = Temp::new();
+    let temp = Directory::new();
     let root = temp.path().join("store");
     std::fs::create_dir(&root).expect("foreign root");
     let error = Store::create(&root).expect_err("foreign root must refuse");
@@ -99,7 +99,7 @@ fn foreign() {
 
 #[test]
 fn retention() {
-    let temp = Temp::new();
+    let temp = Directory::new();
     let source = Source::new();
     let root = temp.path().join("store");
     let store = Store::create(&root).expect("store");
@@ -146,7 +146,7 @@ fn retention() {
 
 #[tokio::test]
 async fn quarantine() {
-    let temp = Temp::new();
+    let temp = Directory::new();
     let work = temp.path().join("work");
     std::fs::create_dir(&work).expect("work root");
     git(&work, ["init", "-q", "-b", "main"]);
