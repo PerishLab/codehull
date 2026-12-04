@@ -3,7 +3,7 @@ use crate::door::lift;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::{Extension, Json};
-use codehull_repo::{Object, admitted};
+use codehull_repo::{Oid, admitted};
 use keel::{Operator, Wire};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -56,11 +56,11 @@ pub(super) async fn advance<W: Wire + 'static>(
     let who = actor(op)?;
     let id = admit(&dock, id, who, Reach::Edit).await?;
     let name = sane(&body.name)?;
-    let after = Object::parse(&body.after).map_err(fault)?;
+    let after = Oid::parse(&body.after).map_err(fault)?;
     let before = body
         .before
         .as_deref()
-        .map(Object::parse)
+        .map(Oid::parse)
         .transpose()
         .map_err(fault)?;
     let store = dock.store.clone();
@@ -124,7 +124,7 @@ impl<W: Wire + 'static> Point<'_, W> {
             let (Some(name), Some(hex)) = (row.text("name"), row.text("object")) else {
                 continue;
             };
-            wanted.push((name.to_string(), Object::parse(hex).map_err(fault)?));
+            wanted.push((name.to_string(), Oid::parse(hex).map_err(fault)?));
         }
         let store = self.dock.store.clone();
         let id = self.id;
@@ -136,7 +136,7 @@ impl<W: Wire + 'static> Point<'_, W> {
                 .filter(|(name, _)| !wanted.iter().any(|(seen, _)| seen == name))
                 .map(|(name, _)| name.clone())
                 .collect();
-            let moves: Vec<(String, Object)> = wanted
+            let moves: Vec<(String, Oid)> = wanted
                 .into_iter()
                 .filter(|(name, object)| {
                     !held
@@ -153,8 +153,8 @@ impl<W: Wire + 'static> Point<'_, W> {
         &self,
         name: &str,
         seat: Option<(i64, String)>,
-        before: Option<Object>,
-        after: &Object,
+        before: Option<Oid>,
+        after: &Oid,
     ) -> Result<Held, Fault> {
         match (&seat, &before) {
             (None, Some(_)) | (Some(_), None) => return Ok(Held::Stale),
@@ -217,7 +217,7 @@ impl<W: Wire + 'static> Point<'_, W> {
             .map_err(|error| lift(&error).unwrap_or_else(clash))
     }
 
-    pub(super) async fn cast(&self, name: &str, object: &Object) -> Result<(), Fault> {
+    pub(super) async fn cast(&self, name: &str, object: &Oid) -> Result<(), Fault> {
         let store = self.dock.store.clone();
         let id = self.id;
         let held = name.to_string();
@@ -227,7 +227,7 @@ impl<W: Wire + 'static> Point<'_, W> {
 
     pub(super) async fn write(
         &self,
-        moves: Vec<(String, Object)>,
+        moves: Vec<(String, Oid)>,
         gone: Vec<String>,
     ) -> Result<(), Fault> {
         let store = self.dock.store.clone();

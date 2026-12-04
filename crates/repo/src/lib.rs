@@ -7,7 +7,7 @@ mod repo;
 mod store;
 
 pub use mark::{REFS, RESERVED, admitted};
-pub use object::Object;
+pub use object::Oid;
 pub use pen::Pen;
 pub use repo::Repository;
 pub use store::Store;

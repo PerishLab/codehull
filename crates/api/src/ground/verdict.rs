@@ -2,7 +2,7 @@ use super::{Dock, Fault, Reach, actor, admit, bad, deny};
 use crate::door::lift;
 use axum::extract::{Path, Query, State};
 use axum::{Extension, Json};
-use codehull_repo::Object;
+use codehull_repo::Oid;
 use keel::{Operator, Wire};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -20,7 +20,7 @@ pub(super) struct Cast {
 }
 
 #[derive(Deserialize)]
-pub(super) struct At {
+pub(super) struct Look {
     commit: String,
 }
 
@@ -50,8 +50,8 @@ pub(super) async fn cast<W: Wire + 'static>(
         who,
         id,
     };
-    let commit = Object::parse(&body.commit)
-        .map_err(|_| bad("commit must be one full hexadecimal Git ID"))?;
+    let commit =
+        Oid::parse(&body.commit).map_err(|_| bad("commit must be one full hexadecimal Git ID"))?;
     let state = state(&body.state)?;
     let context = plain(&body.context)?;
     let note = body.note.unwrap_or_default();
@@ -68,12 +68,12 @@ pub(super) async fn read<W: Wire + 'static>(
     State(dock): State<Dock<W>>,
     Path(id): Path<i64>,
     op: Option<Extension<Operator>>,
-    Query(query): Query<At>,
+    Query(query): Query<Look>,
 ) -> Result<Json<Value>, Fault> {
     let who = actor(op)?;
     let id = admit(&dock, id, who, Reach::See).await?;
-    let commit = Object::parse(&query.commit)
-        .map_err(|_| bad("commit must be one full hexadecimal Git ID"))?;
+    let commit =
+        Oid::parse(&query.commit).map_err(|_| bad("commit must be one full hexadecimal Git ID"))?;
     let court = Court {
         dock: &dock,
         who,
@@ -90,7 +90,7 @@ pub(super) async fn read<W: Wire + 'static>(
 impl<W: Wire + 'static> Court<'_, W> {
     async fn settle(
         &self,
-        commit: &Object,
+        commit: &Oid,
         context: &str,
         held: (&'static str, &str),
     ) -> Result<(), Fault> {
@@ -127,7 +127,7 @@ impl<W: Wire + 'static> Court<'_, W> {
             .map_err(|error| lift(&error).unwrap_or_else(deny))
     }
 
-    async fn at(&self, commit: &Object) -> Result<Vec<Ruling>, Fault> {
+    async fn at(&self, commit: &Oid) -> Result<Vec<Ruling>, Fault> {
         let (id, hex) = (self.id, commit.hex());
         let pack = self
             .dock

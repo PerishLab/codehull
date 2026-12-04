@@ -70,7 +70,7 @@ fn blob() {
         .map(|(k, v)| (k.clone(), v.as_str().expect("header value").to_string()))
         .collect();
     let up = wire.upload(put, &headers, &[1, 2, 3, 4, 5]);
-    assert!(up.ok(), "presigned put {}", up.status);
+    assert!(up.fine(), "presigned put {}", up.status);
     let path = format!("/asset/{}", made["id"].as_i64().expect("asset id"));
     let seen = wire.get(&path, &bob.head);
     assert_eq!(seen.status, 302, "gated download");

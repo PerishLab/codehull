@@ -49,7 +49,7 @@ impl Client {
         String::from_utf8_lossy(&done.stdout).trim_end().to_string()
     }
 
-    pub fn status(&self, args: &[&str]) -> bool {
+    pub fn passes(&self, args: &[&str]) -> bool {
         self.command()
             .args(args)
             .stdout(Stdio::null())
@@ -67,7 +67,7 @@ impl Client {
         }
         let into = into.to_string_lossy();
         args.extend(["clone", "--quiet", url, &into]);
-        self.status(&args)
+        self.passes(&args)
     }
 
     pub fn push(&self, work: &Path, seat: &Seat, args: &[&str]) -> bool {
@@ -75,7 +75,7 @@ impl Client {
         let work = work.to_string_lossy();
         let mut all = vec!["-c", header.as_str(), "-C", &work, "push"];
         all.extend(args);
-        self.status(&all)
+        self.passes(&all)
     }
 
     pub fn fetch(&self, work: &Path, seat: &Seat, args: &[&str]) -> bool {
@@ -83,7 +83,7 @@ impl Client {
         let work = work.to_string_lossy();
         let mut all = vec!["-C", &work, "-c", header.as_str(), "fetch"];
         all.extend(args);
-        self.status(&all)
+        self.passes(&all)
     }
 
     pub fn sign(&self, work: &Path) {
@@ -93,7 +93,7 @@ impl Client {
 
     pub fn stored(&self, bare: &Path, object: &str) -> bool {
         let bare = bare.to_string_lossy();
-        self.status(&[
+        self.passes(&[
             "-C",
             &bare,
             "cat-file",

@@ -1,10 +1,10 @@
 use crate::git::Git;
 use crate::repo::require;
-use crate::{Error, Object, Repository};
+use crate::{Error, Oid, Repository};
 use std::path::Path;
 
 impl Repository {
-    pub fn reference(&self, name: &str) -> Result<Option<Object>, Error> {
+    pub fn reference(&self, name: &str) -> Result<Option<Oid>, Error> {
         valid(&self.root, name)?;
         Ok(self
             .references()?
@@ -13,7 +13,7 @@ impl Repository {
             .map(|(_, object)| object))
     }
 
-    pub fn references(&self) -> Result<Vec<(String, Object)>, Error> {
+    pub fn references(&self) -> Result<Vec<(String, Oid)>, Error> {
         let output = Git::at(&self.root).run(["show-ref"])?;
         if !matches!(output.status.code(), Some(0) | Some(1)) {
             return Err(Error::Git(format!(
@@ -27,12 +27,12 @@ impl Repository {
             let Some((hex, name)) = line.split_once(' ') else {
                 continue;
             };
-            held.push((name.to_string(), Object::parse(hex)?));
+            held.push((name.to_string(), Oid::parse(hex)?));
         }
         Ok(held)
     }
 
-    pub fn project(&self, name: &str, object: &Object) -> Result<(), Error> {
+    pub fn project(&self, name: &str, object: &Oid) -> Result<(), Error> {
         valid(&self.root, name)?;
         require(&Git::at(&self.root), object)?;
         self.point(&[(name.to_string(), object.clone())], &[])
@@ -46,7 +46,7 @@ impl Repository {
         }
     }
 
-    pub fn point(&self, moves: &[(String, Object)], gone: &[String]) -> Result<(), Error> {
+    pub fn point(&self, moves: &[(String, Oid)], gone: &[String]) -> Result<(), Error> {
         let mut held = Vec::new();
         for name in gone {
             admit(name)?;

@@ -1,5 +1,5 @@
 use super::super::open;
-use super::super::wire::{Head, num};
+use super::super::wire::{Head, integer};
 use serde_json::json;
 
 #[test]
@@ -56,7 +56,7 @@ fn upstream() {
         .query("from Team where name = \"deck\"", &stage.crown())
         .roots();
     assert_eq!(rows.len(), 1, "claimed team did not settle");
-    let deck = num(&rows[0]["id"]);
+    let deck = integer(&rows[0]["id"]);
     let vault = wire.private(&ada.head, "hold", ada.id);
     wire.admit(&ada.head, deck, vault);
     assert!(
