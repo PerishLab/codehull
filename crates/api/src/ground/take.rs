@@ -6,7 +6,7 @@ use axum::Extension;
 use axum::body::Body;
 use axum::http::{HeaderMap, HeaderValue, header};
 use axum::response::{IntoResponse, Response};
-use codehull_repo::{Object, Pen, Repository};
+use codehull_repo::{Oid, Pen, Repository};
 use futures_util::TryStreamExt;
 use keel::{Operator, Wire};
 use radicula_process::Cancel;
@@ -22,8 +22,8 @@ const REPLY: &str = "application/x-git-receive-pack-result";
 struct Plan {
     name: String,
     seat: Option<(i64, String)>,
-    before: Option<Object>,
-    after: Option<Object>,
+    before: Option<Oid>,
+    after: Option<Oid>,
 }
 
 pub(super) struct Take<'a, W: Wire> {
@@ -88,10 +88,10 @@ impl<W: Wire + 'static> Take<'_, W> {
         report
     }
 
-    async fn absent(&self, orders: &[Order]) -> Vec<Object> {
-        let wanted: Vec<Object> = orders
+    async fn absent(&self, orders: &[Order]) -> Vec<Oid> {
+        let wanted: Vec<Oid> = orders
             .iter()
-            .filter_map(|order| Object::parse(&order.new).ok())
+            .filter_map(|order| Oid::parse(&order.new).ok())
             .filter(|object| !object.absent())
             .collect();
         let store = self.point.dock.store.clone();
@@ -106,7 +106,7 @@ impl<W: Wire + 'static> Take<'_, W> {
         &self,
         plan: Result<Plan, String>,
         held: bool,
-        moves: &mut Vec<(String, Object)>,
+        moves: &mut Vec<(String, Oid)>,
         gone: &mut Vec<String>,
     ) -> Result<bool, String> {
         let plan = plan?;
@@ -139,10 +139,10 @@ impl<W: Wire + 'static> Take<'_, W> {
     }
 }
 
-fn weigh(order: &Order, seats: &[(i64, String, String)], gone: &[Object]) -> Result<Plan, String> {
+fn weigh(order: &Order, seats: &[(i64, String, String)], gone: &[Oid]) -> Result<Plan, String> {
     let name = sane(&order.name).map_err(|_| "reference is reserved or outside refs".to_owned())?;
-    let old = Object::parse(&order.old).map_err(|_| "old object is malformed".to_owned())?;
-    let new = Object::parse(&order.new).map_err(|_| "new object is malformed".to_owned())?;
+    let old = Oid::parse(&order.old).map_err(|_| "old object is malformed".to_owned())?;
+    let new = Oid::parse(&order.new).map_err(|_| "new object is malformed".to_owned())?;
     let seat = seats
         .iter()
         .find(|(_, held, _)| *held == name)

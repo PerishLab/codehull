@@ -3,7 +3,7 @@ use super::{Dock, Fault, Reach, actor, admit, bad, deny, work};
 use crate::door::lift;
 use axum::extract::{Path, State};
 use axum::{Extension, Json};
-use codehull_repo::Object;
+use codehull_repo::Oid;
 use keel::{Operator, Wire};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -100,8 +100,8 @@ impl<W: Wire + 'static> Weld<'_, W> {
             return Err(clash());
         }
         self.cleared(id, &base, &tip).await?;
-        let old = Object::parse(&held).map_err(|_| deny())?;
-        let new = Object::parse(&tip).map_err(|_| deny())?;
+        let old = Oid::parse(&held).map_err(|_| deny())?;
+        let new = Oid::parse(&tip).map_err(|_| deny())?;
         let note = ask
             .note
             .unwrap_or_else(|| format!("Merge {head} into {base}"));
@@ -176,7 +176,7 @@ impl<W: Wire + 'static> Weld<'_, W> {
             .map_err(|error| lift(&error).unwrap_or_else(deny))
     }
 
-    async fn shape(&self, id: u64, plan: Plan) -> Result<Object, Fault> {
+    async fn shape(&self, id: u64, plan: Plan) -> Result<Oid, Fault> {
         let store = self.dock.store.clone();
         work(move || {
             let repo = store.repository(id)?;
@@ -189,7 +189,7 @@ impl<W: Wire + 'static> Weld<'_, W> {
                 };
             }
             let tree = repo.weld(&plan.old, &plan.new)?;
-            let parents: Vec<&Object> = match plan.mode {
+            let parents: Vec<&Oid> = match plan.mode {
                 SQUASH => vec![&plan.old],
                 _ => vec![&plan.old, &plan.new],
             };
@@ -201,8 +201,8 @@ impl<W: Wire + 'static> Weld<'_, W> {
 
 struct Plan {
     mode: &'static str,
-    old: Object,
-    new: Object,
+    old: Oid,
+    new: Oid,
     note: String,
 }
 

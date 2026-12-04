@@ -127,7 +127,7 @@ impl Stage {
         let pipe = child.stderr.take().expect("serve stderr");
         self.child = Some(child);
         self.listen(pipe);
-        self.ready();
+        self.wait();
     }
 
     fn listen(&mut self, pipe: ChildStderr) {
@@ -211,7 +211,7 @@ impl Stage {
         }
     }
 
-    fn ready(&mut self) {
+    fn wait(&mut self) {
         let url = format!("{}/health", self.base);
         for _ in 0..120 {
             if ureq::get(&url).call().is_ok() {

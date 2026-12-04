@@ -1,5 +1,5 @@
 use super::super::open;
-use super::super::wire::num;
+use super::super::wire::integer;
 use serde_json::json;
 
 #[test]
@@ -26,7 +26,7 @@ fn reaction() {
             &bob.head,
         )
         .roots();
-    let gone = wire.cut(&format!("/reaction/{}", num(&held[0]["id"])), &bob.head);
+    let gone = wire.cut(&format!("/reaction/{}", integer(&held[0]["id"])), &bob.head);
     assert_eq!(gone.status, 204, "undo");
     let again = wire.post("/reaction", up, &bob.head);
     assert_eq!(again.status, 201, "re-react");

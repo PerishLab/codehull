@@ -1,7 +1,7 @@
 use crate::git::{Draw, Git};
 use crate::pen::Pen;
 use crate::store::{sync, write};
-use crate::{Error, Object, io};
+use crate::{Error, Oid, io};
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -70,7 +70,7 @@ impl Repository {
         &self.root
     }
 
-    pub fn ingest(&self, bundle: &[u8], object: &Object) -> Result<(), Error> {
+    pub fn ingest(&self, bundle: &[u8], object: &Oid) -> Result<(), Error> {
         let source = self.root.join(format!(
             ".ingest-{}-{}",
             std::process::id(),
@@ -84,7 +84,7 @@ impl Repository {
         result.and(retired)
     }
 
-    fn fetch(&self, source: &Path, object: &Object) -> Result<(), Error> {
+    fn fetch(&self, source: &Path, object: &Oid) -> Result<(), Error> {
         let args = [
             OsString::from("fetch"),
             OsString::from("--no-tags"),
@@ -128,7 +128,7 @@ impl Repository {
         }
     }
 
-    pub fn ancestor(&self, old: &Object, new: &Object) -> Result<bool, Error> {
+    pub fn ancestor(&self, old: &Oid, new: &Oid) -> Result<bool, Error> {
         let output =
             Git::at(&self.root).run(["merge-base", "--is-ancestor", old.hex(), new.hex()])?;
         match output.status.code() {
@@ -141,7 +141,7 @@ impl Repository {
         }
     }
 
-    pub fn weld(&self, base: &Object, head: &Object) -> Result<Object, Error> {
+    pub fn weld(&self, base: &Oid, head: &Oid) -> Result<Oid, Error> {
         let output =
             Git::at(&self.root).run(["merge-tree", "--write-tree", base.hex(), head.hex()])?;
         if !output.status.success() {
@@ -149,10 +149,10 @@ impl Repository {
         }
         let text = String::from_utf8_lossy(&output.stdout);
         let first = text.lines().next().unwrap_or_default().trim();
-        Object::parse(first)
+        Oid::parse(first)
     }
 
-    pub fn commit(&self, tree: &Object, parents: &[&Object], note: &str) -> Result<Object, Error> {
+    pub fn commit(&self, tree: &Oid, parents: &[&Oid], note: &str) -> Result<Oid, Error> {
         let mut args = vec![
             "-c".to_owned(),
             "user.name=Codehull".to_owned(),
@@ -167,18 +167,18 @@ impl Repository {
         }
         args.push("-m".to_owned());
         args.push(note.to_owned());
-        Object::parse(&Git::at(&self.root).text(args, "cannot write the merge commit")?)
+        Oid::parse(&Git::at(&self.root).text(args, "cannot write the merge commit")?)
     }
 
-    pub fn holds(&self, object: &Object) -> Result<(), Error> {
+    pub fn holds(&self, object: &Oid) -> Result<(), Error> {
         require(&Git::at(&self.root), object)
     }
 
-    pub fn sees(&self, pen: &Pen, object: &Object) -> Result<(), Error> {
+    pub fn sees(&self, pen: &Pen, object: &Oid) -> Result<(), Error> {
         require(&Git::pen(&self.root, pen.hold()), object)
     }
 
-    pub fn absent(&self, pen: Option<&Pen>, objects: &[Object]) -> Result<Vec<Object>, Error> {
+    pub fn absent(&self, pen: Option<&Pen>, objects: &[Oid]) -> Result<Vec<Oid>, Error> {
         if objects.is_empty() {
             return Ok(Vec::new());
         }
@@ -229,7 +229,7 @@ impl Repository {
     }
 }
 
-pub(crate) fn require(git: &Git, object: &Object) -> Result<(), Error> {
+pub(crate) fn require(git: &Git, object: &Oid) -> Result<(), Error> {
     git.success(
         ["cat-file", "-e", &format!("{}^{{commit}}", object.hex())],
         "commit object is absent",

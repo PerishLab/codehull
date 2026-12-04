@@ -26,7 +26,7 @@ impl Reply {
         self.body["id"].as_i64().expect("row id")
     }
 
-    pub fn ok(&self) -> bool {
+    pub fn fine(&self) -> bool {
         (200..300).contains(&self.status)
     }
 }
@@ -160,7 +160,7 @@ impl Wire {
 
     pub fn query(&self, q: &str, head: &Head) -> Pack {
         let held = self.post("/query", json!({ "q": q }), head);
-        assert!(held.ok(), "query {q}: {}", held.status);
+        assert!(held.fine(), "query {q}: {}", held.status);
         Pack(held.body)
     }
 
@@ -248,7 +248,7 @@ impl Pack {
     }
 }
 
-pub fn num(value: &Value) -> i64 {
+pub fn integer(value: &Value) -> i64 {
     value.as_i64().expect("expected number")
 }
 

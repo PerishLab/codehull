@@ -1,9 +1,9 @@
 use crate::Error;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Object(String);
+pub struct Oid(String);
 
-impl Object {
+impl Oid {
     pub fn parse(value: &str) -> Result<Self, Error> {
         if !matches!(value.len(), 40 | 64) || !value.bytes().all(|byte| byte.is_ascii_hexdigit()) {
             return Err(Error::Invalid(

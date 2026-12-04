@@ -62,7 +62,7 @@ fn review() {
     let path = format!("/pull/{pull}");
     let owned = wire.patch(&path, json!({ "head": "refs/heads/feat2" }), &bob.head);
     assert!(
-        owned.ok(),
+        owned.fine(),
         "author cannot edit own proposal {}",
         owned.status
     );
@@ -87,7 +87,7 @@ fn review() {
     let path = format!("/pull/{}", offered.id());
     let edit = wire.patch(&path, json!({ "head": "refs/heads/theirs2" }), &cy.head);
     assert!(
-        edit.ok(),
+        edit.fine(),
         "an author cannot edit an unmerged proposal {}",
         edit.status
     );
@@ -99,7 +99,7 @@ fn review() {
     );
     let stamped = wire.patch(&path, json!({ "weld": "1".repeat(40) }), &bob.head);
     assert!(
-        stamped.ok(),
+        stamped.fine(),
         "the repository owner cannot record a merge {}",
         stamped.status
     );

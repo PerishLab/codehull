@@ -45,7 +45,7 @@ impl Haul {
         let work = work.to_string_lossy();
         let mut all = vec!["-c", config, "-C", &work];
         all.extend(args);
-        self.client.status(&all)
+        self.client.passes(&all)
     }
 
     pub fn shell(&self) {
@@ -67,7 +67,7 @@ impl Haul {
         let target = into.to_string_lossy();
         assert!(
             self.client
-                .status(&["-c", &config, "clone", "--quiet", &remote, &target]),
+                .passes(&["-c", &config, "clone", "--quiet", &remote, &target]),
             "ssh clone failed"
         );
         assert_eq!(
@@ -130,7 +130,7 @@ impl Haul {
         assert!(
             !self
                 .client
-                .status(&["-c", &stray, "clone", "--quiet", &remote, &other]),
+                .passes(&["-c", &stray, "clone", "--quiet", &remote, &other]),
             "an unregistered key cloned over ssh"
         );
     }

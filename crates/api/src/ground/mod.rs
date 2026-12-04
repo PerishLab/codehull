@@ -15,7 +15,7 @@ use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use codehull_repo::{Error, Object, Store};
+use codehull_repo::{Error, Oid, Store};
 use flate2::read::GzDecoder;
 use keel::{Core, Operator, Wire};
 use serde::Deserialize;
@@ -123,7 +123,7 @@ async fn ingest<W: Wire + 'static>(
     Json(body): Json<Ingest>,
 ) -> Result<Json<Value>, Fault> {
     let id = admit(&dock, id, actor(op)?, Reach::Edit).await?;
-    let object = Object::parse(&body.object).map_err(fault)?;
+    let object = Oid::parse(&body.object).map_err(fault)?;
     let bundle = STANDARD
         .decode(body.bundle)
         .map_err(|error| bad(format!("bundle is not base64: {error}")))?;

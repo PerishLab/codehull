@@ -1,4 +1,4 @@
-use codehull_repo::{Error, Object, Store};
+use codehull_repo::{Error, Oid, Store};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -31,8 +31,8 @@ impl Drop for Directory {
 }
 
 struct Source {
-    main: Object,
-    topic: Object,
+    main: Oid,
+    topic: Oid,
     bundle: Vec<u8>,
 }
 
@@ -185,7 +185,7 @@ async fn quarantine() {
         .expect("project the admitted object");
 }
 
-fn packed(root: &Path, object: &Object) -> Vec<u8> {
+fn packed(root: &Path, object: &Oid) -> Vec<u8> {
     let mut child = Command::new("git")
         .arg("-C")
         .arg(root)
@@ -220,7 +220,7 @@ fn git<const N: usize>(root: &Path, args: [&str; N]) {
     );
 }
 
-fn object(root: &Path) -> Object {
+fn object(root: &Path) -> Oid {
     let output = Command::new("git")
         .arg("-C")
         .arg(root)
@@ -228,5 +228,5 @@ fn object(root: &Path) -> Object {
         .output()
         .expect("git");
     assert!(output.status.success());
-    Object::parse(String::from_utf8_lossy(&output.stdout).trim()).expect("object")
+    Oid::parse(String::from_utf8_lossy(&output.stdout).trim()).expect("object")
 }

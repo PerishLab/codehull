@@ -1,5 +1,5 @@
 use super::super::open;
-use super::super::wire::num;
+use super::super::wire::integer;
 use serde_json::json;
 
 #[test]
@@ -16,7 +16,7 @@ fn governance() {
     );
     let team = pack.roots();
     assert_eq!(team.len(), 1, "owners team not created atomically");
-    let crew = num(&team[0]["id"]);
+    let crew = integer(&team[0]["id"]);
     assert_eq!(
         pack.bond("actor:team.members").len(),
         1,
@@ -49,10 +49,10 @@ fn governance() {
     let tie = pack
         .bond("actor:team.members")
         .into_iter()
-        .find(|tie| num(&tie["right"]) == bob.id)
+        .find(|tie| integer(&tie["right"]) == bob.id)
         .expect("bob membership tie missing");
     let gone = wire.cut(
-        &format!("/team/{crew}/members/{}", num(&tie["id"])),
+        &format!("/team/{crew}/members/{}", integer(&tie["id"])),
         &ada.head,
     );
     assert_eq!(gone.status, 204, "remove");

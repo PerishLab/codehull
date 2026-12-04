@@ -23,7 +23,7 @@ fn trimmings() {
     let forks = wire.query(&format!("from Repo where fork = \"{up}\""), head);
     assert_eq!(forks.roots().len(), 1, "fork not linked");
     let arch = wire.patch(&format!("/repo/{fork}"), json!({ "archived": true }), head);
-    assert!(arch.ok(), "archive {}", arch.status);
+    assert!(arch.fine(), "archive {}", arch.status);
 
     let mile = wire.made(
         "/milestone",
