@@ -31,8 +31,8 @@ name = ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "biome.json"]
 note = "The pnpm workspace anchors held for the web plane."
 
 [[layout.file]]
-name = ["ARCHITECTURE.md", "DESIGN.md"]
-note = "Mechanism map and boundary doctrine."
+name = ["DESIGN.md"]
+note = "Boundary doctrine."
 
 [[layout.file]]
 name = ["Containerfile"]
